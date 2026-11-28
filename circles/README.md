@@ -20,3 +20,4 @@
 | No. | 考察 | 起点 |
 |---|---|---|
 | 001 | [質量と媒質 — 卵はなぜ浮き、なぜ沈むのか](./001_mass_and_medium.md) | [質量記録型社会保障：協働アーキテクチャ](https://github.com/kiki054-n/WCCC/blob/main/docs/mass-recorded-social-security.html) |
+| 002 | [一つまみの塩と国の重さ — 馬鹿話の記録](./002_weight_of_nations.md)（[図](./002_weight_of_nations.html)・[数値](./data/002_weight_of_nations.csv)） | 001 の続き。アルカン・中性浮力・各国の重さ・国連の湯 |

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考察の輪 002：国の重さと中性浮力</title>
+<style>
+body{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;background:#f7f4ef;color:#1e1b18;margin:0;line-height:1.8}
+main{max-width:960px;margin:0 auto;padding:2rem 1.25rem}
+h1{font-size:1.6rem;margin:0 0 .5rem}
+p.note{color:#6b6458;font-size:.9rem;margin:.25rem 0 1rem}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:#52514e;margin:.5rem 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.wrap{position:relative;height:540px;background:#fffdfa;border:1px solid #e1e0d9;border-radius:8px;padding:8px}
+a{color:#2d5f7f}
+</style>
+</head>
+<body>
+<main>
+<h1>国の重さと中性浮力（考察の輪 002）</h1>
+<p class="note">縦軸：分子量＝貯蓄率と65歳以上割合の世界平均比の幾何平均×29（空気）。横軸：開かれ＝貿易のGDP比と移民割合の世界平均比の幾何平均（対数目盛）。点は2023年（移民は2024年）、矢印は2019年（移民は2020年）からの動きを3倍に延ばしたもの。基準の空気は2023年の世界平均に固定。データ：世界銀行。イランの貯蓄率のみCEICの参考値（定義が異なる）。本文は <a href="./002_weight_of_nations.md">002_weight_of_nations.md</a>、数値は <a href="./data/002_weight_of_nations.csv">data/002_weight_of_nations.csv</a>。</p>
+<div class="legend">
+<span><span style="width:10px;height:10px;border-radius:50%;background:#2a78d6"></span>G7と韓国</span>
+<span><span style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #eb6834"></span>新興国</span>
+<span><span style="width:10px;height:10px;background:#6250d6;transform:rotate(45deg)"></span>追加4か国（イランは白抜き＝参考値）</span>
+<span><span style="width:18px;border-top:2px solid #6250d6"></span>2019→2023の動き（長さ3倍）</span>
+<span><span style="width:14px;height:10px;background:rgba(29,158,117,.32);border:1px solid #1D9E75"></span>理想エリア（分子量23〜35×開かれ1以上）</span>
+</div>
+<div class="wrap"><canvas id="c" role="img" aria-label="18か国の重さと開かれ、中性浮力の帯、2019年からの動き"></canvas></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const G={"日本":"a","アメリカ":"a","ドイツ":"a","イギリス":"a","フランス":"a","イタリア":"a","カナダ":"a","韓国":"a","中国":"e","インド":"e","ブラジル":"e","インドネシア":"e","メキシコ":"e","南アフリカ":"e","ウクライナ":"x","ロシア":"x","イスラエル":"x","イラン（参考）":"r"};
+const M={"日本":[[0.642,53.12],[0.751,54.64]],"アメリカ":[[1.344,31.36],[1.323,30.98]],"ドイツ":[[2.564,45.13],[2.737,45.02]],"イギリス":[[2.164,31.35],[2.265,30.36]],"フランス":[[2.005,39.28],[2.121,39.06]],"イタリア":[[1.679,39.98],[1.818,42.61]],"カナダ":[[2.581,33.81],[2.612,36.95]],"韓国":[[1.043,40.77],[1.153,44.37]],"中国":[[0.128,40.99],[0.13,44.29]],"インド":[[0.271,24.39],[0.253,27.67]],"ブラジル":[[0.258,19.16],[0.33,22.69]],"インドネシア":[[0.132,25.4],[0.196,28.52]],"メキシコ":[[0.627,22.69],[0.665,22.63]],"南アフリカ":[[1.046,15.9],[1.115,17.57]],"ウクライナ":[[2.164,25.71],[2.19,27.63]],"ロシア":[[1.066,35.87],[1.006,40.23]],"イスラエル":[[2.477,32.0],[2.443,34.37]],"イラン（参考）":[[0.847,24.41],[0.979,25.93]]};
+const sty={a:{bg:'#2a78d6',ps:'circle',r:6},e:{bg:'#eb6834',ps:'triangle',r:7},x:{bg:'#6250d6',ps:'rectRot',r:7},r:{bg:'rgba(0,0,0,0)',bd:'#6250d6',ps:'rectRot',r:7}};
+const ds=Object.keys(sty).map(g=>({data:Object.entries(M).filter(([n])=>G[n]===g).map(([n,[a,b]])=>({x:b[0],y:b[1],n,a,b})),backgroundColor:sty[g].bg,borderColor:sty[g].bd||sty[g].bg,borderWidth:sty[g].bd?2:1,pointStyle:sty[g].ps,pointRadius:sty[g].r}));
+const off={'インド':[-8,14,'right'],'インドネシア':[8,-6],'イギリス':[8,16],'イスラエル':[8,-8],'ウクライナ':[8,14],'カナダ':[8,-6],'フランス':[8,10],'ロシア':[-8,4,'right'],'イラン（参考）':[-8,4,'right'],'アメリカ':[-8,-6,'right'],'中国':[8,-8],'韓国':[-8,-6,'right']};
+const alk=[[16,'メタン 16'],[30,'エタン 30'],[44,'プロパン 44'],[58,'ブタン 58']];
+const plug={id:'p',beforeDatasetsDraw(c){const{ctx,chartArea:a,scales:{x,y}}=c;const t=y.getPixelForValue(35),b=y.getPixelForValue(23),x1=x.getPixelForValue(1);ctx.save();
+ctx.fillStyle='rgba(29,158,117,.08)';ctx.fillRect(a.left,t,a.right-a.left,b-t);ctx.fillStyle='rgba(29,158,117,.22)';ctx.fillRect(x1,t,a.right-x1,b-t);ctx.strokeStyle='#1D9E75';ctx.strokeRect(x1,t,a.right-x1,b-t);
+ctx.setLineDash([4,4]);ctx.strokeStyle='#b4b2a9';ctx.font='11px sans-serif';ctx.fillStyle='#888780';
+alk.forEach(([v,l])=>{const py=y.getPixelForValue(v);ctx.beginPath();ctx.moveTo(a.left,py);ctx.lineTo(a.right,py);ctx.stroke();ctx.textAlign='right';ctx.fillText(l,a.right-4,py-4);});
+ctx.beginPath();ctx.moveTo(x1,a.top);ctx.lineTo(x1,a.bottom);ctx.stroke();ctx.setLineDash([]);ctx.textAlign='left';ctx.fillText('世界平均',x1+4,a.top+12);
+ctx.fillStyle='#0F6E56';ctx.fillText('理想エリア（中性浮力×開かれ）',x1+6,b-6);ctx.fillStyle='#888780';ctx.fillText('沈んで溜まる',a.left+4,a.top+14);ctx.fillText('浮いて逃げる',a.left+4,a.bottom-6);
+ctx.strokeStyle='#6250d6';ctx.fillStyle='#6250d6';ctx.lineWidth=2;
+ds.forEach(d=>d.data.forEach(p=>{const L=Math.log10,bx=L(p.b[0]),ax=L(p.a[0]);const ex=Math.pow(10,bx+(bx-ax)*2),ey=p.b[1]+(p.b[1]-p.a[1])*2;
+const fx=x.getPixelForValue(p.b[0]),fy=y.getPixelForValue(p.b[1]),tx=x.getPixelForValue(ex),ty=y.getPixelForValue(ey);
+ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(tx,ty);ctx.stroke();const g=Math.atan2(ty-fy,tx-fx);
+ctx.beginPath();ctx.moveTo(tx+6*Math.cos(g),ty+6*Math.sin(g));ctx.lineTo(tx+6*Math.cos(g+2.5),ty+6*Math.sin(g+2.5));ctx.lineTo(tx+6*Math.cos(g-2.5),ty+6*Math.sin(g-2.5));ctx.closePath();ctx.fill();}));ctx.restore();},
+afterDraw(c){const{ctx}=c;ctx.save();ctx.fillStyle='#1e1b18';ctx.font='12px sans-serif';c.data.datasets.forEach((d,i)=>c.getDatasetMeta(i).data.forEach((e,j)=>{const n=d.data[j].n,o=off[n]||[8,4];ctx.textAlign=o[2]||'left';ctx.fillText(n,e.x+o[0],e.y+o[1]);}));ctx.restore();}};
+new Chart(document.getElementById('c'),{type:'scatter',data:{datasets:ds},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{right:10,top:10}},plugins:{legend:{display:false},tooltip:{callbacks:{label:t=>`${t.raw.n}：分子量 ${t.raw.a[1].toFixed(1)}→${t.raw.b[1].toFixed(1)}、開かれ ${t.raw.a[0].toFixed(2)}→${t.raw.b[0].toFixed(2)}`}}},
+scales:{x:{type:'logarithmic',min:0.08,max:4,title:{display:true,text:'開かれ（貿易・移民、世界平均=1、対数目盛）'},ticks:{callback:v=>[0.1,0.2,0.5,1,2].includes(v)?v:''}},y:{min:10,max:66,title:{display:true,text:'分子量（貯蓄・高齢化、世界平均=29）'}}}},plugins:[plug]});
+</script>
+</body>
+</html>
